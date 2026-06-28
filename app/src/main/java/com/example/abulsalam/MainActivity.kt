@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -77,17 +79,24 @@ fun CalculatorApp(modifier: Modifier = Modifier) {
         shouldResetDisplay = false
     }
 
+    val scrollState = rememberScrollState()
+
+    // Auto-scroll to the end when display changes
+    LaunchedEffect(display) {
+        scrollState.animateScrollTo(scrollState.maxValue)
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color(0xFF121212)) // Dark sleek background
             .padding(24.dp)
     ) {
-        // Increased space for the input/display area
+        // Fixed space for the input/display area with horizontal scroll
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(2f), // More space for input
+                .weight(2f),
             contentAlignment = Alignment.BottomEnd
         ) {
             Text(
@@ -95,9 +104,12 @@ fun CalculatorApp(modifier: Modifier = Modifier) {
                 fontSize = 80.sp,
                 fontWeight = FontWeight.Light,
                 color = Color.White,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(scrollState),
                 textAlign = TextAlign.End,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
 
